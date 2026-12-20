@@ -2,7 +2,7 @@
 
 A lightweight, MERN-stack web tool for testing REST APIs. Developers can send GET, POST, PUT and DELETE requests from the browser, read formatted JSON responses with status code, time and size, and save their requests into collections stored in MongoDB.
 
-> Built as the practical MERN challenge for the Software Developer Intern role at Frigga Cloud.
+> Built as the practical MERN Assessment for the Software Developer Intern role at Frigga Cloud.
 
 ---
 
