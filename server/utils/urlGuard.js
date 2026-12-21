@@ -1,20 +1,19 @@
 const dns = require('dns').promises;
 const net = require('net');
 
-const isPrivateIp = (ip) => {
-  ip = ip.replace(/^::ffff:/i, ''); // IPv4 written inside IPv6
-  if (net.isIPv4(ip)) {
-    const [a, b] = ip.split('.').map(Number);
-    return (
-      a === 0 || a === 10 || a === 127 ||
-      (a === 169 && b === 254) ||
-      (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168)
-    );
-  }
-  const v = ip.toLowerCase();
-  return v === '::1' || v === '::' || v.startsWith('fc') || v.startsWith('fd') || v.startsWith('fe80');
-};
+// Address ranges that must never be reachable through the proxy
+const blocked = new net.BlockList();
+[
+  ['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8],
+  ['169.254.0.0', 16], ['172.16.0.0', 12], ['192.0.0.0', 24], ['192.168.0.0', 16],
+  ['198.18.0.0', 15], ['224.0.0.0', 4], ['240.0.0.0', 4],
+].forEach(([ip, bits]) => blocked.addSubnet(ip, bits, 'ipv4'));
+blocked.addAddress('::', 'ipv6');
+blocked.addAddress('::1', 'ipv6');
+blocked.addSubnet('fc00::', 7, 'ipv6');
+blocked.addSubnet('fe80::', 10, 'ipv6');
+
+const isPrivateIp = (ip) => blocked.check(ip, net.isIPv6(ip) ? 'ipv6' : 'ipv4');
 
 // Throws an error with status 400 if the URL is not safe to call
 exports.assertSafeUrl = async (rawUrl) => {
